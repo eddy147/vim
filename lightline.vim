@@ -16,7 +16,7 @@ function! LightlineGitBranch()
   if exists('*FugitiveHead')
     let l:head = FugitiveHead()
     if l:head !=# ''
-      return l:head
+      return ' ' . l:head
     endif
   endif
 
@@ -26,14 +26,8 @@ function! LightlineGitBranch()
   endif
 
   let l:gitdir = finddir('.git', l:start . ';')
-  if !empty(l:gitdir)
-    let l:gitdir = fnamemodify(l:gitdir, ':p')
-  else
-    let l:gitfile = findfile('.git', l:start . ';')
-    if empty(l:gitfile)
-      return ''
-    endif
-
+  let l:gitfile = findfile('.git', l:start . ';')
+  if !empty(l:gitfile) && (empty(l:gitdir) || strlen(l:gitfile) > strlen(l:gitdir))
     let l:lines = readfile(l:gitfile, '', 1)
     if empty(l:lines) || l:lines[0] !~# '^gitdir:\s*'
       return ''
@@ -45,6 +39,10 @@ function! LightlineGitBranch()
     else
       let l:gitdir = fnamemodify(fnamemodify(l:gitfile, ':h') . '/' . l:target, ':p')
     endif
+  elseif !empty(l:gitdir)
+    let l:gitdir = fnamemodify(l:gitdir, ':p')
+  else
+    return ''
   endif
 
   let l:headfile = l:gitdir . '/HEAD'
@@ -57,12 +55,17 @@ function! LightlineGitBranch()
     return ''
   endif
 
-  if l:head =~# '^ref:\s*'
-    let l:ref = substitute(l:head, '^ref:\s*', '', '')
-    return fnamemodify(l:ref, ':t')
+  if l:head =~# '^ref:\s*refs/heads/'
+    let l:branch = substitute(l:head, '^ref:\s*refs/heads/', '', '')
+    return empty(l:branch) ? '' : ' ' . l:branch
   endif
 
-  return strpart(l:head, 0, 7)
+  if l:head =~# '^ref:\s*'
+    let l:ref = substitute(l:head, '^ref:\s*', '', '')
+    return empty(l:ref) ? '' : ' ' . fnamemodify(l:ref, ':t')
+  endif
+
+  return ' ' . strpart(l:head, 0, 7)
 endfunction
 
 function! LightlineFilename()

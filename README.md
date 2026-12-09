@@ -13,11 +13,8 @@ source ~/.vim/vimrc
 
 ## Adding plugins
 
-Add plugin in plugins.vim, and run
-
-```
-:so
-```
+Add a plugin to plugins.vim. Vim installs missing plugins automatically on its
+next startup.
 
 ## Converting identifier case
 

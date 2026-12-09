@@ -14,47 +14,58 @@ g:plugins = [
       \ 'mhinz/vim-signify',
       \ 'aklt/plantuml-syntax',
       \ 'iamcco/markdown-preview.nvim',
+      \ 'mgedmin/taghelper.vim',
       \ 'eddy147/gemini.vim',
       \ 'catppuccin/vim'
       \ ]
 
-# 1. Startup: Register installed plugins without performing network work.
-def EnsurePlugins()
+# 1. Install missing plugins and register them before Vim loads plugins.
+def EnsurePlugins(): number
+  var installed = 0
+
   for repo in g:plugins
     var name = split(repo, '/')[-1]->substitute('\.git$', '', '')
     var path = plugin_dir .. '/' .. name
 
     if !isdirectory(path)
-      echohl WarningMsg
-      echom printf('[plugins.vim] Missing %s — run :PluginInstall', repo)
-      echohl None
-      continue
+      if !isdirectory(plugin_dir) && mkdir(plugin_dir, 'p') == 0
+        echohl ErrorMsg
+        echom printf('[plugins.vim] Could not create %s', plugin_dir)
+        echohl None
+        continue
+      endif
+
+      echom printf('[plugins.vim] Installing %s...', repo)
+      try
+        var output = system(['git', 'clone', '--depth=1',
+              \ 'https://github.com/' .. repo .. '.git', path])
+        if v:shell_error != 0 || !isdirectory(path)
+          echohl ErrorMsg
+          echom printf('[plugins.vim] Failed to install %s: %s', repo, trim(output))
+          echohl None
+          continue
+        endif
+      catch
+        echohl ErrorMsg
+        echom printf('[plugins.vim] Failed to install %s: %s', repo, v:exception)
+        echohl None
+        continue
+      endtry
+      installed += 1
     endif
 
     execute 'set runtimepath+=' .. fnameescape(path)
   endfor
+  return installed
 enddef
 
 EnsurePlugins()
 
-# 2. Explicitly install any missing plugins.
+# 2. Explicitly retry missing plugins in a running Vim session.
 def InstallMyPlugins()
-  if !isdirectory(plugin_dir)
-    mkdir(plugin_dir, 'p')
+  if EnsurePlugins() > 0
+    echom '[PluginInstall] Restart Vim to load newly installed plugins.'
   endif
-
-  for repo in g:plugins
-    var name = split(repo, '/')[-1]->substitute('\.git$', '', '')
-    var path = plugin_dir .. '/' .. name
-
-    if !isdirectory(path)
-      echom printf('[PluginInstall] Cloning %s...', repo)
-      system(['git', 'clone', '--depth=1',
-            \ 'https://github.com/' .. repo .. '.git', path])
-    endif
-  endfor
-
-  echom '[PluginInstall] Done. Restart Vim to load newly installed plugins.'
 enddef
 
 command! PluginInstall InstallMyPlugins()
