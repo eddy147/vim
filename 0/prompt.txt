@@ -1,0 +1,21 @@
+In my lightline, I see something like this:
+
+feat/asset-trackers | secrets_devices.yaml
+
+the first is the git branch, the 2nd is the current file in my buffer.
+
+can we add a nice git symbol before the branch (only if I am actuall in a branch)?
+
+---
+
+i did not mean if i am in a branch, i mean if i am in a git repository. if i am not on a branch, i am not sure what it will show, probably the git hash, but even then we have to show the git icon. so only do not show it if we are not in a git repo
+
+---
+
+great, thx. 
+to install plugins, after I added it in plugins.vim it asks me to run :PluginInstall, and then to restart vim.
+can we not run PluginInstall immediately if new plugins are detected during startup?
+
+---
+
+super, thx

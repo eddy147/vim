@@ -1,0 +1,45 @@
+{
+  "cli_version": "0.13.1",
+  "checkpoint_id": "01M9D68K0ZQE46TC87RY8KDVVG",
+  "session_id": "01a25a58-4d5b-7270-ba12-b20517b1549b",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-09T10:40:52.60782347Z",
+  "branch": "main",
+  "checkpoints_count": 3,
+  "save_step_count": 3,
+  "files_touched": [
+    "README.md",
+    "colors.vim",
+    "lightline.vim",
+    "plugins.vim"
+  ],
+  "agent": "Codex",
+  "model": "gpt-6.1-terra",
+  "turn_id": "9867f318e25f",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 44723,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 765146,
+    "output_tokens": 12298,
+    "api_call_count": 25,
+    "subagent_tokens_complete": true
+  },
+  "redaction": {
+    "replacements": 9,
+    "layers": {
+      "betterleaks": 11,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 2,
+      "credentialed_uri": 2,
+      "entropy": 2,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 3
+  }
+}
